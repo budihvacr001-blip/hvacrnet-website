@@ -1,16 +1,5 @@
 # 301 redirect: old /contact-form -> /contact
 /contact-form /contact 301
 
-# CSR-only overview pages (not pre-rendered, no static HTML):
-# keep serving index.html so client-side routing can render them.
-/products/valves/solenoid-valves/solenoid-valves-overview/ /index.html 200
-/products/valves/ball-valves/ball-valves-overview/ /index.html 200
-/products/valves/thermal-expansion-valves/thermal-expansion-valves-overview/ /index.html 200
-/products/valves/sight-glasses/sight-glasses-overview/ /index.html 200
-/products/valves/safety-valves/safety-valves-overview/ /index.html 200
-/products/valves/check-valves/check-valves-overview/ /index.html 200
-/products/valves/stop-valves/stop-valves-overview/ /index.html 200
-/products/filter-driers/filter-driers-overview/ /index.html 200
-/products/pressure-gauges/oil-filled-refrigeration-pressure-gauges/oil-filled-refrigeration-pressure-gauges-overview/ /index.html 200
-/products/tools/welding-gas-equipment/brazing-torches-overview/ /index.html 200
-/products/tools/welding-gas-equipment/brazing-rods-overview/ /index.html 200
+# 注意：CSR-only overview 页面（无静态 HTML）的 200 rewrite 由 _worker.js 精确处理，
+# 不要在这里加 `/* /index.html 200` 全站 SPA 兜底（会造成 soft 404）。
