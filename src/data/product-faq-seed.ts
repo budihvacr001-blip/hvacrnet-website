@@ -529,11 +529,11 @@ export const PRODUCT_FAQ_SEED: Record<string, ProductFAQ[]> = {
   'fd-5': [
     {
       question: 'What is the advantage of a replaceable core filter drier?',
-      answer: 'The replaceable core design allows you to replace only the filter media without replacing the entire valve body, reducing maintenance costs and waste. The DFS replaceable core series covers ports from 5/8 inch to 2-5/8 inch with 1 to 3 cores providing 420 to 1260 m² of filtering surface.',
+      answer: 'The replaceable core design allows you to replace only the filter media without replacing the entire valve body, reducing maintenance costs and waste. The DFS replaceable core series covers ports from 5/8 inch to 2-5/8 inch with 1 to 3 cores providing 420 to 1260 cm² of filtering surface.',
     },
     {
       question: 'How many cores does the DFS replaceable core filter drier use?',
-      answer: 'The DFS replaceable core series can be configured with 1, 2, or 3 cores, providing 420, 840, or 1260 m² of filtering surface area respectively. This large-capacity design is ideal for industrial refrigeration systems requiring extended service intervals.',
+      answer: 'The DFS replaceable core series can be configured with 1, 2, or 3 cores, providing 420, 840, or 1260 cm² of filtering surface area respectively. This large-capacity design is ideal for industrial refrigeration systems requiring extended service intervals.',
     },
     {
       question: 'What refrigerants are compatible with the DFS replaceable core filter drier?',

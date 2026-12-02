@@ -2312,16 +2312,16 @@ export const categories: Category[] = [
       { label: "Surface Coating", value: "Corrosion-resistant powder coating" },
       { label: "Mounting Direction", value: "Any direction" }
     ], applications: 'Refrigeration, cold storage, air conditioning, heat pump systems' },
-      { id: 'fd-5', categoryId: 'filter-driers', subCategoryId: 'replaceable-core-filter-drier', images: ['/images/dfs-replaceable-01.png'], metaTitle: "DFS Replaceable Core Filter Drier | Large Capacity", metaDescription: "DFS replaceable core filter drier, 100% 3A molecular sieve, 5/8\"-2-5/8\", MWP 42 bar. 1-3 cores, 420-1260 m² surface. 19 models. MOQ 1 pc.", name: "DFS Replaceable Core Filter Drier — Large Capacity, Brazed ODF", shortDesc: "The DFS Replaceable Core Series features a large-capacity design with 1 to 3 replaceable filter cores, providing 420 to 1260 m² of filtering surface area. Covering port sizes from 5/8\" to 2-5/8\", it is ideal for large commercial and industrial refrigeration systems.", description: "• Replaceable core filter drier designed for large-capacity moisture and contaminant removal.\n• Filter media: 100% 3A molecular sieve with 25μm filter pad.\n• 1 to 3 cores configuration provides 420 to 1260 m² of filtering surface area.\n• Brazed ODF connection for permanent, leak-free installation.\n• Epoxy resin electrostatic coating for corrosion resistance.\n• Can be mounted in any direction for flexible system integration.", features: [
+      { id: 'fd-5', categoryId: 'filter-driers', subCategoryId: 'replaceable-core-filter-drier', images: ['/images/dfs-replaceable-01.png'], metaTitle: "DFS Replaceable Core Filter Drier | Large Capacity", metaDescription: "DFS replaceable core filter drier, 100% 3A molecular sieve, 5/8\"-2-5/8\", MWP 42 bar. 1-3 cores, 420-1260 cm² surface. 19 models. MOQ 1 pc.", name: "DFS Replaceable Core Filter Drier — Large Capacity, Brazed ODF", shortDesc: "The DFS Replaceable Core Series features a large-capacity design with 1 to 3 replaceable filter cores, providing 420 to 1260 cm² of filtering surface area. Covering port sizes from 5/8\" to 2-5/8\", it is ideal for large commercial and industrial refrigeration systems.", description: "• Replaceable core filter drier designed for large-capacity moisture and contaminant removal.\n• Filter media: 100% 3A molecular sieve with 25μm filter pad.\n• 1 to 3 cores configuration provides 420 to 1260 cm² of filtering surface area.\n• Brazed ODF connection for permanent, leak-free installation.\n• Epoxy resin electrostatic coating for corrosion resistance.\n• Can be mounted in any direction for flexible system integration.", features: [
       "Replaceable core design for easy maintenance and cost savings",
-      "1 to 3 cores configuration (420/840/1260 m² filtering surface)",
+      "1 to 3 cores configuration (420/840/1260 cm² filtering surface)",
       "100% 3A molecular sieve + 25μm filter pad",
       "Brazed ODF connection for permanent installation",
       "Epoxy resin electrostatic coating",
       "Compatible with HCFC, HFC, and CFC refrigerants",
       "Temperature range: −35 °C to +70 °C",
       "MWP 42 bar (4.2 MPa) for high-pressure applications"
-    ], availableModels: { headers: ["Model", "Port Size", "Cores", "Filtering Surface (m²)", "Overall Size L×D (mm)"], rows: [
+    ], availableModels: { headers: ["Model", "Port Size", "Cores", "Filtering Surface (cm²)", "Overall Size L×D (mm)"], rows: [
       ["DFS-485S", "5/8\"", "1", "420", "234 × 114"],
       ["DFS-486S", "3/4\"", "1", "420", "234 × 114"],
       ["DFS-487S", "7/8\"", "1", "420", "234 × 114"],
@@ -2355,7 +2355,7 @@ export const categories: Category[] = [
       { label: "Surface Coating", value: "Epoxy resin electrostatic coating" },
       { label: "Mounting Direction", value: "Any direction" },
       { label: "Number of Cores", value: "1, 2, or 3" },
-      { label: "Filtering Surface Area", value: "420 m² (1 core) / 840 m² (2 cores) / 1260 m² (3 cores)" }
+      { label: "Filtering Surface Area", value: "420 cm² (1 core) / 840 cm² (2 cores) / 1260 cm² (3 cores)" }
     ], applications: 'Refrigeration, cold storage, air conditioning, heat pump systems' },
     ],
   },
