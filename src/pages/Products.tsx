@@ -236,9 +236,14 @@ export default function Products() {
   const isSubCategoryOverview = currentSubCategory?.isOverview === true
 
   // Detail product for 3-segment routes (category→subCategory→thirdCategory)
+  // Only a third-level that maps to exactly one product is a "detail page";
+  // shared third containers (multiple products sharing one thirdCategoryId,
+  // e.g. Brazing Torches) stay category pages.
   const thirdDetailProduct =
     currentThirdCategory && !currentThirdCategory.isOverview
-      ? filteredProducts.find((p) => p.thirdCategoryId === activeThirdCategory) ?? null
+      ? (filteredProducts.filter((p) => p.thirdCategoryId === activeThirdCategory).length === 1
+          ? (filteredProducts.find((p) => p.thirdCategoryId === activeThirdCategory) ?? null)
+          : null)
       : null
 
   // 2-segment URL with exactly one published product → single-product detail state
@@ -249,6 +254,20 @@ export default function Products() {
     filteredProducts.length === 1
 
   const detailProduct = thirdDetailProduct ?? (isSingleProductSub ? filteredProducts[0] : null)
+
+  // Page heading (H1) follows the page's topic:
+  // - Product detail pages → full product name (matches title primary keyword)
+  // - Category pages → category name (e.g. "Copper Tubes", "Valves")
+  // - Sub/third category pages → their names
+  // - Overview landing pages keep the banner as a non-H1 topic line (CategoryLanding owns the single H1)
+  const isLandingOverview = currentThirdCategory?.isOverview === true || isSubCategoryOverview
+  const pageHeading = !isLandingOverview
+    ? (detailProduct?.name ||
+       currentThirdCategory?.name ||
+       (currentSubCategory && !isSubCategoryOverview ? currentSubCategory.name : null) ||
+       currentCategory?.name ||
+       'Products')
+    : null
 
   // Dynamic SEO title and description — template rules:
   // Title: {metaTitle} | HVACR NET; fallback: {name} | HVACR NET Supplier
@@ -437,7 +456,13 @@ export default function Products() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             {/* Left: Text & Search */}
             <div className="flex-1 max-w-2xl">
-              <h1 className="text-3xl font-bold text-white sm:text-4xl">Products</h1>
+              {pageHeading ? (
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">{pageHeading}</h1>
+              ) : (
+                <p className="text-3xl font-bold text-white sm:text-4xl">
+                  {currentCategory?.name || 'Products'}
+                </p>
+              )}
               <p className="mt-2 text-white/70">
                 Browse our comprehensive range of HVACR parts and components
               </p>

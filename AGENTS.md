@@ -60,6 +60,7 @@ HVACR NET 外贸企业官网，面向海外空调制冷配件采购商，纯英�
 - **robots.txt**：`public/robots.txt` 中 `Sitemap:` 固定用非 www `https://hvacrnet.com/sitemap.xml`（勿写回 www，否则 301）。构建自动复制到 dist。
 - 301 重定向：`www.hvacrnet.com` → `https://hvacrnet.com`（server.js 中间件读取 `X-Forwarded-Host` 头判定来源 host，全站只有非 www 一个可访问版本）
 - 每页有且仅有一个 h1（页面核心标题）：Home hero、About/Markets 主标题、Contact Us、Products/CategoryLanding 类目标题；eyebrow 标签（Who We Are/Global Reach 等）用 `p` 渲染；Products 404 文案用 `p` 避免与主 h1 并存
+- **Products 页 banner H1 动态读取页面主题**（`pageHeading` 派生，Products.tsx）：产品详情页（单产品 third 或两层单产品 sub）H1=产品完整名；三级目录页 H1=三级目录名；二级目录页 H1=二级目录名；一级品类页 H1=品类名；`/products/` 根 H1="Products"。Overview/landing（isLandingOverview）场景 banner 不用 h1（改 `<p>` 呈现品类名），由 CategoryLanding 提供该页唯一 h1。共享容器三级目录（多产品共 thirdCategoryId，如 brazing-torches）视为目录页——`thirdDetailProduct` 仅当某 third 下恰好 1 个产品时才为详情产品，否则为 null
 
 ## 用户偏好与长期约束
 - 英文为主，预留阿拉伯语切换框架
