@@ -22,6 +22,3 @@ node scripts/check-assets.mjs || { echo "Asset check FAILED - broken image refer
 
 echo "Checking table readability guard..."
 node scripts/check-table-readable.mjs || { echo "Table readability check FAILED - see messages above"; exit 1; }
-
-echo "Submitting URLs to IndexNow..."
-node scripts/indexnow-submit.mjs || echo "IndexNow submission failed (non-blocking)"
