@@ -79,6 +79,7 @@ HVACR NET 外贸企业官网，面向海外空调制冷配件采购商，纯英�
 
 ## 常见问题和预防
 - 产品图片暂用占位图，后续替换
+- **过滤面积单位约定**：DFS 可换芯过滤干燥器（fd-5）的过滤面积为 cm² 量级（1-3 芯：420/840/1260 cm²），严禁写成 m²（线上曾出现 "420 to 1260 m²" 的物理不可能表述，已修正）。Contact 页 "1,000+ m²" 是仓库面积（Ready-Stock），数量级合理、与产品规格无关，勿误改。新增过滤类产品规格时，过滤面积一律用 cm²
 - Brazing Rods 3 个产品（rod-r25/rod-f13/rod-f13-pro）的正文/features 已把学术关键词 "filler metal" 统一替换为 "rod"（如 rod feed/rod distribution），FAQ 保留原 "filler metal" 表述（用户认可）
 - TXV 系列（tx-1~tx-4）图片已替换为实物图：tx-1 TRF `tx-trf-01.png`、tx-2 TER `tx-ter-01.png`、tx-3 TF 内平衡 `tx-tf-01.png` + 外平衡 `tx-tfw-02.png`（两张）、tx-4 TF-Core `tx-core-01.png`（均位于 `public/images/`）
 - 询盘表单改用 web3forms：前端 fetch `https://api.web3forms.com/submit`(JSON)，access_key=`b6cec139-6ea9-4c1c-ad3a-f7bf908421a8`、subject/from_name 固定；成功绿色提示+重置，失败红色提示，无后端
