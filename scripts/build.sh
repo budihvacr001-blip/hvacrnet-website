@@ -8,6 +8,9 @@ cd "$PROJECT_DIR"
 echo "Installing dependencies..."
 pnpm install --prefer-frozen-lockfile --prefer-offline --loglevel debug --reporter=append-only
 
+echo "Building guides data (content/guides -> src/data/guides.generated.ts)..."
+npx tsx scripts/build-guides.mjs
+
 echo "Building frontend with Vite..."
 pnpm vite build
 

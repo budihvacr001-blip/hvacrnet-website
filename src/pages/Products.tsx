@@ -8,6 +8,7 @@ import ProductModal from '../components/ProductModal'
 import SEO from '../components/SEO'
 import CategoryLanding from '../components/CategoryLanding'
 import ImgWithFallback from '../components/ImgWithFallback'
+import { guideBacklinks } from '../data/guides.generated'
 
 // Category positioning statements for global audience
 const categoryPositioning: Record<string, string> = {
@@ -1075,6 +1076,29 @@ export default function Products() {
                         {product.name}
                       </h4>
                       <p className="mt-1 text-xs text-gray-text line-clamp-2">{product.shortDesc}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Related Guides (product-page backlink, driven by guides' related_products backlink: true) */}
+            {guideBacklinks[seoUrl] && guideBacklinks[seoUrl].length > 0 && (
+              <div className="mt-8 rounded-lg border border-accent/30 bg-accent/5 p-5">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-accent">Recommended Guide</h3>
+                <div className="mt-3 space-y-3">
+                  {guideBacklinks[seoUrl].map((g) => (
+                    <Link
+                      key={g.slug}
+                      to={`/guides/${g.slug}/`}
+                      className="group block rounded-md border border-gray-border bg-white p-4 transition-all hover:border-accent hover:shadow-md"
+                    >
+                      <p className="text-base font-semibold text-navy group-hover:text-accent transition-colors">
+                        {g.h1}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-text">
+                        Read the sizing and selection guide for this product family
+                      </p>
                     </Link>
                   ))}
                 </div>

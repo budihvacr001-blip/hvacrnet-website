@@ -1,6 +1,7 @@
 import { writeFileSync, statSync } from 'fs'
 import { execSync } from 'child_process'
 import { categories } from '../src/data/products.ts'
+import { publishedGuides } from '../src/data/guides.generated.ts'
 
 const BASE_URL = 'https://hvacrnet.com'
 const DIST_DIR = new URL('../dist/', import.meta.url).pathname
@@ -59,6 +60,15 @@ function buildRoutes() {
   routes.push({ url: '/about', lastmod: getLastMod('src/pages/About.tsx'), changefreq: 'monthly', priority: '0.6' })
   routes.push({ url: '/markets-we-serve', lastmod: getLastMod('src/pages/Markets.tsx'), changefreq: 'monthly', priority: '0.6' })
   routes.push({ url: '/contact', lastmod: getLastMod('src/pages/Contact.tsx'), changefreq: 'monthly', priority: '0.6' })
+
+  // Guides: /guides list + published guide articles (only status=published)
+  const guidesListMod = publishedGuides.length
+    ? publishedGuides.map((g) => g.date).sort().reverse()[0]
+    : getLastMod('src/pages/Guides.tsx')
+  routes.push({ url: '/guides', lastmod: guidesListMod, changefreq: 'weekly', priority: '0.7' })
+  for (const guide of publishedGuides) {
+    routes.push({ url: `/guides/${guide.slug}`, lastmod: guide.date, changefreq: 'monthly', priority: '0.7' })
+  }
 
   for (const cat of categories) {
     // Skip manually unpublished categories
@@ -165,3 +175,22 @@ const routes = buildRoutes()
 const sitemap = generateSitemap(routes)
 writeFileSync(`${DIST_DIR}/sitemap.xml`, sitemap)
 console.log(`Generated sitemap.xml with ${routes.length} URLs`)
+
+// ---- IndexNow 变更 URL 清单（构建期生成，post-deploy 时仅提交本清单内的 URL） ----
+// 集合 = /guides/ + 所有已发布文章 + 所有 backlink=true 的产品页 URL（去重、绝对 URL、尾斜杠规范形式）
+const guideUrls = new Set()
+guideUrls.add(`${BASE_URL}/guides/`)
+for (const guide of publishedGuides) {
+  guideUrls.add(`${BASE_URL}/guides/${guide.slug}/`)
+  for (const rp of guide.relatedProducts) {
+    if (rp.backlink && rp.url && rp.url.startsWith('/')) {
+      guideUrls.add(`${BASE_URL}${rp.url}`.replace(/(?<!\/)$/, '/'))
+    }
+  }
+}
+const changesFile = `${DIST_DIR}/.indexnow-changes.json`
+writeFileSync(
+  changesFile,
+  JSON.stringify({ urls: [...guideUrls], generatedAt: new Date().toISOString() }, null, 2)
+)
+console.log(`Generated ${changesFile} with ${guideUrls.size} URLs (guides + backlink product pages)`)

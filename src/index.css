@@ -42,3 +42,44 @@ body {
 .animate-delay-200 { animation-delay: 200ms; }
 .animate-delay-300 { animation-delay: 300ms; }
 .animate-delay-400 { animation-delay: 400ms; }
+
+/* Guide article prose */
+.guide-prose {
+  @apply text-base leading-relaxed text-gray-700;
+}
+.guide-prose h2 {
+  @apply mt-10 mb-4 text-2xl font-bold text-navy;
+}
+.guide-prose h3 {
+  @apply mt-8 mb-3 text-xl font-bold text-navy;
+}
+.guide-prose p {
+  @apply mb-4;
+}
+.guide-prose ul {
+  @apply mb-4 list-disc space-y-2 pl-6;
+}
+.guide-prose ol {
+  @apply mb-4 list-decimal space-y-2 pl-6;
+}
+.guide-prose li strong {
+  @apply font-semibold text-navy-dark;
+}
+.guide-prose a {
+  @apply font-medium text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:text-accent-hover;
+}
+.guide-prose strong {
+  @apply font-semibold text-navy-dark;
+}
+.guide-prose table {
+  @apply my-6 w-full border-collapse text-sm;
+}
+.guide-prose th {
+  @apply border border-gray-border bg-gray-bg px-3.5 py-2 text-left font-semibold text-navy;
+}
+.guide-prose td {
+  @apply border border-gray-border px-3.5 py-2 align-middle;
+}
+.guide-prose tr:nth-child(even) td {
+  @apply bg-gray-bg/40;
+}
