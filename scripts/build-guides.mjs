@@ -70,15 +70,34 @@ function parseBlocks(raw) {
   const h1 = h1Match ? h1Match[1].trim() : null
 
   const block = (title) => {
-    const re = new RegExp(`^## ${title}\\s*\\n([\\s\\S]*?)(?=^## |\\Z)`, 'm')
-    const m = rest.match(re)
-    return m ? m[1].trim() : ''
+    const startMarker = `## ${title}`
+    let start = rest.indexOf(startMarker)
+    if (start === -1) return ''
+    const eol = rest.indexOf('\n', start)
+    if (eol === -1) return ''
+    start = eol + 1
+    // 区块终止于下一个 `## ` 行首标题（正文内部小节的 ## 在 SEO Meta 区块后不会误伤，因为逐个查找）
+    const next = rest.indexOf('\n## ', start)
+    return (next === -1 ? rest.slice(start) : rest.slice(start, next)).trim()
   }
 
   const seoMeta = block('SEO Meta')
-  // Article Body 终止于 Internal Link Checklist（正文内部 ## 小节不受影响）
-  const articleBodyMatch = rest.match(/^## Article Body\s*\n([\s\S]*?)(?=^## Internal Link Checklist\s*$|\Z)/m)
-  const articleBody = articleBodyMatch ? articleBodyMatch[1].trim() : ''
+  // Article Body 终止于 Internal Link Checklist（正文内部 ## 小节标题不会被误判）
+  let articleBody = ''
+  {
+    const marker = '## Article Body'
+    let start = rest.indexOf(marker)
+    if (start !== -1) {
+      const eol = rest.indexOf('\n', start)
+      if (eol !== -1) {
+        start = eol + 1
+        const endMarker = '## Internal Link Checklist'
+        const chk = rest.indexOf(`\n${endMarker}`, start)
+        const endIdx = chk === -1 ? rest.length : chk
+        articleBody = rest.slice(start, endIdx).trim()
+      }
+    }
+  }
   const checklistMatch = rest.match(/^## Internal Link Checklist\s*\n([\s\S]*)/m)
   const checklist = checklistMatch ? checklistMatch[1].trim() : ''
   return { config, h1, seoMeta, articleBody, checklist }
@@ -108,12 +127,13 @@ function parseSeoMeta(text) {
   return kv
 }
 
-// Resolve a product URL of form /products/<cat>/<sub>/[<third>/] to display name.
+// Resolve a product URL of form /products/<cat>/<sub>/[<third>/]（或两层结构 /products/<cat>/<product>/、品类根 /products/<cat>/）to display name.
 function resolveProductName(url) {
   const seg = url.replace(/^https?:[/\\]+hvacrnet\.com/i, '').split('/').filter(Boolean)
-  if (seg[0] !== 'products' || seg.length < 3) return null
+  if (seg[0] !== 'products' || seg.length < 2) return null
   const cat = categories.find((c) => c.id === seg[1])
   if (!cat) return null
+  if (seg.length === 2) return cat.name // 品类根（两层结构如 filter-driers/copper-tubes）
   if (seg.length >= 4) {
     const sub = cat.subCategories.find((s) => s.id === seg[2])
     if (!sub) return null
