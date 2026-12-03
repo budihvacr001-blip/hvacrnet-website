@@ -9,12 +9,15 @@ HVACR NET 外贸企业官网，面向海外空调制冷配件采购商，纯英�
 - pnpm 包管理
 
 ## 目录结构
-- `src/pages/` — 页面：Home / Products / Contact / About / Markets / Admin（后台目录树总览，含空目录，noindex，路由 /admin，不进 sitemap）
+- `src/pages/` — 页面：Home / Products / Contact / About / Markets / Admin（后台目录树总览，含空目录，noindex，路由 /admin，不进 sitemap）/ Guides（/guides/ 列表）/ GuideArticle（/guides/:slug 文章详情）
 - `src/components/` — 共享组件：Navbar、Footer、ProductCard、ProductModal、SEO
 - `src/data/products.ts` — 产品数据（分类、子分类、卡片信息、SEO 字段）
-- `src/index.css` — 全局样式与 Tailwind 入口
-- `scripts/generate-sitemap.mjs` — 构建时自动生成 sitemap.xml（读取 products.ts）
-- `scripts/build.sh` — 部署构建脚本（pnpm install + vite build + sitemap 生成）
+- `src/data/guides.generated.ts` — 指南数据源（由 build-guides.mjs 自动生成，勿手改）
+- `content/guides/*.md` — 指南文章源文件（front matter + 区块结构，见下）
+- `src/index.css` — 全局样式与 Tailwind 入口（含 .guide-prose 正文样式）
+- `scripts/generate-sitemap.mjs` — 构建时自动生成 sitemap.xml（读取 products.ts + guides.generated.ts，并生成 dist/.indexnow-changes.json）
+- `scripts/build-guides.mjs` — 解析 content/guides/*.md → 校验 → 生成 guides.generated.ts
+- `scripts/build.sh` — 部署构建脚本（pnpm install + build-guides + vite build + sitemap 生成）
 - `server.js` — Express 服务器（301 重定向 + 静态文件服务 + SPA fallback）
 
 ## 关键入口
@@ -31,6 +34,15 @@ HVACR NET 外贸企业官网，面向海外空调制冷配件采购商，纯英�
   - `[dev].run` → `scripts/coze-preview-run.sh`（幂等占 5000 端口，`vite --host 0.0.0.0 --port 5000 --strictPort`，vite 缺失时自动先 `pnpm install`）
   - 预览端口：5000（由 .preview 控制 expose_port=5000）
   - 注意：本环境的 `node_modules` 会在每次 shell 调用后被清空，`[dev].run` 脚本内置自愈 reinstall；手动 nohup 后台无法持久，预览必须走平台管理
+
+## 指南系统（Guides）
+- **源文件**：`content/guides/<slug>.md`，结构 = YAML front matter（slug/status/lang/date/related_products/related_guides/faq）+ `# H1`（全文唯一 H1）+ `## SEO Meta`（仅校验、不渲染）+ `## Article Body`（正文，渲染，表格/H2/H3/内链原样保留）+ `## Internal Link Checklist`（表格，构建期校验锚文本+URL 与正文一致、不渲染）。`status: draft` 不进 /guides/、回链、sitemap。
+- **构建**：`scripts/build-guides.mjs`（marked 渲染 + yaml 解析，均在构建期；devDep marked/yaml）→ 生成 `src/data/guides.generated.ts`（含 bodyHtml/excerpt/date/relatedProducts/guideBacklinks 索引）。build.sh 与 package.json build 都在 vite build **前**执行。校验不通过 exit 1 阻止发布；长度检查 title 30-60 / description 120-160 越界仅 warn。
+- **页面**：`/guides/`（Guides.tsx，唯一 H1 "HVACR Guides"，卡片由 publishedGuides 自动生成，meta 独立）；`/guides/:slug/`（GuideArticle.tsx，面包屑 Home > Guides > Title，SEO 用 front matter metaTitle/metaDescription，canonical = https://hvacrnet.com/guides/<slug>/，JSON-LD = TechArticle + BreadcrumbList；faq 为空数组时不渲染 FAQ 模块、不输出 FAQPage Schema；Related Guides/Products 为空时隐藏对应模块）。
+- **产品页回链**：每篇 front matter 的 `related_products[].backlink: true` 生成产品页 "Recommended Guide" 模块（guideBacklinks[seoUrl] 驱动，Products.tsx 渲染，位于正文列表下方）；锚文本即指南 H1，链接 /guides/<slug>/。首篇 4 个 TXV 相关页已配置。
+- **sitemap**：generate-sitemap.mjs 加入 `/guides/`（lastmod = 最新文章 date）+ 每篇 published 文章 `/guides/<slug>/`（lastmod = front matter date，真实修改时间，不每次构建刷新）。SSG（prerender.ts）自动把 sitemap 中的 guides URL 预渲染成静态 HTML（dist/guides/index.html、dist/guides/<slug>/index.html），无需 _worker.js OVERVIEW_REWRITES。
+- **后续文章流程**：新增 `content/guides/<slug>.md`（含 front matter + 三区块）→ 本地 `npx tsx scripts/build-guides.mjs` 校验生成 → `bash scripts/build.sh` → 按发布 SOP 部署（sitemap/IndexNow 自动覆盖新 URL，IndexNow 增量 diff 只提交新增/变化的 guide 相关 URL）。
+- **收录状态模型**（独立跟踪，不可合并）：Technical Pass（页面/链接/canonical/sitemap/Schema 通过）→ Submitted（IndexNow/sitemap 已提交，HTTP 200/202 只算 Submitted 不算 Indexed）→ Indexed（站长工具确认收录）。
 
 ## SEO 与 Sitemap
 - sitemap.xml 在构建时由 `scripts/generate-sitemap.mjs` 自动生成，读取 `src/data/products.ts` 中的分类和产品数据
@@ -59,7 +71,11 @@ HVACR NET 外贸企业官网，面向海外空调制冷配件采购商，纯英�
 - **产品卡片内链（SEO 内链修复 + 详情弹窗）**：`src/components/ProductCard.tsx` 的 "Details" 按钮与产品标题 `<h3>` 内均用**真实 `<Link>`**（非 `<button>`+JS 跳转，Google 爬虫可抓取），`detailHref` 由 Products.tsx 传入，格式 `/products/<cat>/<sub>/<third>/#product-<id>`（带尾斜杠 + hash 定位单款，路径部分返回 200 无 308）。样式沿用原按钮 Tailwind 类 + `inline-flex items-center justify-center`；h3 内层 Link 加 `hover:underline`。改一处 ProductCard 全站生效。**交互**：ProductCard 新增可选 `onDetails` prop，Details 按钮与 h3 标题的 `<Link>` 上挂了 `onClick={handleDetails}`（`e.preventDefault()` + 调用 `onDetails(product)`）。Products.tsx 传 `onDetails={(m)=>setSelectedProduct(m)}`，点击即打开 ProductModal 详情弹窗（参数表/FAQ/描述）。`e.preventDefault()` 阻止 hash 导航、URL 不变、即时弹窗；href 仍保留在 HTML 供爬虫抓取。Related Products 的 Link（无 onDetails）仍走 hash 详情页导航，不受影响。**URL 生成用 `getProductDetailPath(product)`（Products.tsx）按层级动态拼接 categoryId/subCategoryId/thirdCategoryId（仅非空段拼入）**——copper-tubes/filter-driers/insulation-tubes 是「品类/产品」两层结构（无 subCategory/thirdCategory），绝不可固定三层拼接，否则中间层变 `undefined` 破坏链接。
 - **robots.txt**：`public/robots.txt` 中 `Sitemap:` 固定用非 www `https://hvacrnet.com/sitemap.xml`（勿写回 www，否则 301）。构建自动复制到 dist。
 - **IndexNow 验证文件**：`public/d98f0b70824c48fb80e481997b2fd942.txt`（Bing Webmaster Tools key，内容即 key 一行、无其他字符），构建自动复制到 dist，线上 200 + text/plain。key 变更时同步更新该文件并部署。
-- **IndexNow 主动推送（部署后执行，仅覆盖 Bing/Yandex/Seznam/Naver，对 Google 无效）**：`scripts/indexnow-submit.mjs` 读取 sitemap（dist 优先 → build → public → 远程 hvacrnet.com 兜底），POST 全量 URL 到 `api.indexnow.org`，通过 `.indexnow-last.json`（已 gitignore）记录 URL 签名，sitemap 无变化自动跳过（防 429）；HTTP 200/202 才写 state，非成功仅告警，任何异常 `process.exit(0)` 不影响部署。**入口是 `scripts/post-deploy-indexnow.sh`，必须在生产部署成功【且线上已可访问之后】手动/CI 执行；禁止放入 build 阶段或 `[dev]` 预览链路**（旧版曾在 build.sh 末尾调用、用错误旧 key 导致构建日志 403，已移除——现在构建日志不应再出现 IndexNow）。手动调用：`node scripts/indexnow-submit.mjs`。
+- **IndexNow 主动推送（部署后执行，仅覆盖 Bing/Yandex/Seznam/Naver，对 Google 无效）**：`scripts/indexnow-submit.mjs` 分两路：
+  - **增量优先**：构建时 `scripts/generate-sitemap.mjs` 在 dist 生成 `.indexnow-changes.json`（/guides/ + 已发布文章 + backlink 产品页 URL 清单）。提交脚本若存在该文件，则与 `.indexnow-changes-state.json`（gitignore）记录的上次已提交 URL 集合做 diff，只提交实际变化 URL（同次部署内 Set 去重）；HTTP 200/202 才写 state，后续无新增则跳过（防 429）。
+  - **fallback 全量**：无 changes 文件时读取 sitemap（dist 优先 → build → public → 远程 hvacrnet.com 兜底），POST 全量 URL，通过 `.indexnow-last.json`（gitignore）记录 sig，sitemap 无变化跳过。
+  - key 由 `INDEXNOW_KEY` 环境变量管理（缺省回退项目已验证 key）；对 429 做有限重试+指数退避（5s/10s，最多 3 次）；HTTP 200/202 只表示"已接收"，不等于已收录。任何异常 `process.exit(0)` 不影响部署。
+  - **入口是 `scripts/post-deploy-indexnow.sh`，必须在生产部署成功【且线上已可访问之后】手动/CI 执行；禁止放入 build 阶段或 `[dev]` 预览链路**（旧版曾在 build.sh 末尾调用、用错误旧 key 导致构建日志 403，已移除——现在构建日志不应再出现 IndexNow）。手动调用：`node scripts/indexnow-submit.mjs`。
 - 301 重定向：`www.hvacrnet.com` → `https://hvacrnet.com`（server.js 中间件读取 `X-Forwarded-Host` 头判定来源 host，全站只有非 www 一个可访问版本）
 - **Soft 404 防御（Cloudflare Pages 生产行为）**：未匹配路径的响应由 `404.html` + `_worker.js` 决定，禁止再引入全匹配 `/* /index.html 200` SPA 兜底（曾导致任意伪造路径 200 + 首页内容，被 Google 判 soft 404）。关键机制：
   - 顶层 `404.html` 会禁用 Pages 内置的 SPA fallback（无 404.html 时未匹配路径自动服务根 index.html 200——这是当初 soft-404 的真正根源）。`public/404.html` 为站点风格 404 页（noindex + 返回首页/产品页链接）。
