@@ -1,9 +1,18 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/SEO'
 import { publishedGuides } from '../data/guides.generated'
-import { BookOpen, ArrowRight } from 'lucide-react'
+import { filterGuides } from '../data/guideSearch'
+import { BookOpen, ArrowRight, Search, X } from 'lucide-react'
 
 export default function Guides() {
+  const [query, setQuery] = useState('')
+  const visibleGuides = useMemo(() => filterGuides(query), [query])
+  const searching = query.trim().length > 0
+  const countLabel = searching
+    ? `${visibleGuides.length} ${visibleGuides.length === 1 ? 'result' : 'results'} found for “${query.trim()}”`
+    : `${publishedGuides.length} guides`
+
   return (
     <>
       <SEO
@@ -30,14 +39,54 @@ export default function Guides() {
           </div>
         </section>
 
-        {/* Published guide cards */}
+        {/* Search */}
         <section className="bg-gray-bg py-16">
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            {publishedGuides.length === 0 ? (
-              <p className="text-center text-lg text-gray-text">Guides coming soon.</p>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-text" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search guides by topic, e.g. TXV, solenoid valve, copper tube"
+                aria-label="Search guides by topic"
+                className="w-full rounded-lg border border-gray-border bg-white py-3 pl-12 pr-12 text-base text-navy shadow-sm placeholder:text-gray-text/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              />
+              {searching && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-text transition-colors hover:bg-gray-bg hover:text-navy"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              )}
+            </div>
+            <p className="mt-3 text-sm text-gray-text" aria-live="polite">
+              {countLabel}
+            </p>
+          </div>
+        </section>
+
+        {/* Published guide cards */}
+        <section className="bg-gray-bg pb-16">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            {visibleGuides.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-gray-border bg-white p-10 text-center">
+                <p className="text-lg font-semibold text-navy">No guides found. Try a different keyword.</p>
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="mt-6 inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                >
+                  Clear search
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2">
-                {publishedGuides.map((guide) => (
+                {visibleGuides.map((guide) => (
                   <Link
                     key={guide.slug}
                     to={`/guides/${guide.slug}/`}
