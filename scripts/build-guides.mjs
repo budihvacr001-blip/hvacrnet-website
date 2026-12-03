@@ -196,20 +196,12 @@ for (const file of files) {
 
   // ---- Internal Link Checklist 校验 ----
   const checklistRows = checklist ? parseChecklistTable(checklist) : []
-  const step1 = {
-    'thermostatic expansion valve range': 'https://hvacrnet.com/products/valves/thermal-expansion-valves/',
-    'TER/TERW thermostatic expansion valve series': 'https://hvacrnet.com/products/valves/thermal-expansion-valves/ter-universal-txv/',
-    'TRFW thermostatic expansion valve series': 'https://hvacrnet.com/products/valves/thermal-expansion-valves/trf-heavy-duty-txv/',
-    'TF/TFW replaceable-orifice TXV series': 'https://hvacrnet.com/products/valves/thermal-expansion-valves/tf-replaceable-orifice/',
-  }
   // Checklist 里的链接必须都在正文中出现（锚文本指向同一 URL）
   for (const row of checklistRows) {
-    const anchorOk = step1[row.anchor]
     const appearsInBody = bodyHtml.includes(`href="${row.url}"`) && bodyHtml.includes(`>${row.anchor}</a>`)
-    if (!anchorOk) errors.push(`[${file}] Internal Link Checklist 锚文本 "${row.anchor}" 不在首篇既定清单中`)
     if (!appearsInBody) errors.push(`[${file}] Checklist 项 "${row.anchor}" → ${row.url} 未在正文中找到对应链接`)
   }
-  // 反向：正文中的语境内链（指向上述 4 个产品 URL）也应出现在 checklist
+  // 反向：正文中的语境内链（指向 hvacrnet.com 产品页）也应出现在 checklist
   const bodyLinks = [...bodyHtml.matchAll(/<a[^>]+href="(https:\/\/hvacrnet\.com[^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
   for (const [, href, anchorText] of bodyLinks) {
     const cleanAnchor = anchorText.replace(/<[^>]+>/g, '')
