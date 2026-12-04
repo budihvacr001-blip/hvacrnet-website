@@ -1,0 +1,83 @@
+/**
+ * Guides 搜索回归测试（数据层）：覆盖用户验收关键词矩阵 + 通用行为。
+ * 运行：npx tsx scripts/test-guide-search.mjs
+ * 任一断言失败 exit 1，阻止发布流程继续。
+ */
+import { filterGuides } from '../src/data/guideSearch'
+import { publishedGuides } from '../src/data/guides.generated'
+
+let pass = 0
+let fail = 0
+const failures = []
+
+function check(name, actual, expected) {
+  const a = JSON.stringify([...actual].sort())
+  const e = JSON.stringify([...expected].sort())
+  if (a === e) pass++
+  else {
+    fail++
+    failures.push(`${name}: got ${a}, want ${e}`)
+  }
+}
+
+function slugs(q) {
+  return filterGuides(q).map((g) => g.slug)
+}
+
+console.log(`total published guides: ${publishedGuides.length}`)
+check('empty query -> all guides', slugs(''), publishedGuides.map((g) => g.slug))
+check('whitespace only -> all guides', slugs('   '), publishedGuides.map((g) => g.slug))
+
+// 1) Ball Valve vs Solenoid Valve in Refrigeration
+const ball = ['ball-valve-vs-solenoid-valve']
+for (const q of ['ball', 'ball valve', 'ball valves', 'solenoid', 'solenoid valve', 'refrigeration']) {
+  const exp = q === 'refrigeration'
+    ? ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection']
+    : q === 'solenoid' || q === 'solenoid valve'
+      ? ['ball-valve-vs-solenoid-valve', 'refrigeration-solenoid-valve-selection']
+      : ball
+  check(`"${q}"`, slugs(q), exp)
+}
+
+// 2) Filter Drier Selection: Liquid Line vs Suction Line
+const fd = ['filter-drier-selection']
+for (const q of ['Filter', 'filter', 'drier', 'dryer', 'filter drier', 'liquid', 'liquid line', 'suction', 'suction line']) {
+  check(`"${q}"`, slugs(q), fd)
+}
+
+// 3) others
+check('"TXV"', slugs('TXV'), ['thermostatic-expansion-valve-sizing'])
+check('"txv"', slugs('txv'), ['thermostatic-expansion-valve-sizing'])
+check('"Kv"', slugs('Kv'), ['kv-value-refrigeration-valves'])
+check('"copper"', slugs('copper'), ['copper-tube-sizes-air-conditioning'])
+check('"ACR"', slugs('ACR'), ['copper-tube-sizes-air-conditioning'])
+
+// case / punctuation / hyphen / multi-space normalization
+check('"   Ball Valves   "', slugs('   Ball Valves   '), ball)
+check('"ball,valve"', slugs('ball,valve'), ball)
+check('"ball-valve"', slugs('ball-valve'), ball)
+check('"solenoid   valve"', slugs('solenoid   valve'), ['ball-valve-vs-solenoid-valve', 'refrigeration-solenoid-valve-selection'])
+check('"tXV "', slugs('tXV '), ['thermostatic-expansion-valve-sizing'])
+
+// input-environment robustness: fullwidth chars / zero-width spaces / unicode punct
+check('"ｓｏｌｅｎｏｉｄ"', slugs('ｓｏｌｅｎｏｉｄ'), ['ball-valve-vs-solenoid-valve', 'refrigeration-solenoid-valve-selection'])
+check('"ball\u200bvalve"', slugs('ball\u200bvalve'), ball)
+check('"solenoid\u200dvalve"', slugs('solenoid\u200dvalve'), ['ball-valve-vs-solenoid-valve', 'refrigeration-solenoid-valve-selection'])
+check('"Filter：Drier"', slugs('Filter：Drier'), fd)
+check('"ｆｉｌｔｅｒ"', slugs('ｆｉｌｔｅｒ'), fd)
+check('"Ball－Valve"', slugs('Ball－Valve'), ball)
+
+// plural compatibility
+check('"valves"', slugs('valves'), ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection', 'thermostatic-expansion-valve-sizing'])
+check('"liquid lines"', slugs('liquid lines'), fd)
+check('"suction lines"', slugs('suction lines'), fd)
+
+// no result
+check('"zzzzqqqq"', slugs('zzzzqqqq'), [])
+
+console.log(`\nRESULT: ${pass} passed, ${fail} failed`)
+if (failures.length) {
+  console.log('\nFailures:')
+  for (const f of failures) console.log(' -', f)
+}
+process.exit(fail > 0 ? 1 : 0)

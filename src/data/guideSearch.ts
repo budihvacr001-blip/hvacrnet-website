@@ -15,12 +15,23 @@ export const guideAliases: Record<string, string[]> = {
   'copper-tube-sizes-air-conditioning': ['acr'],
 }
 
+/**
+ * 归一化搜索文本：NFKC 全角→半角、小写；零宽/不可见格式字符（复制文本常见，
+ * 出现在词间）按分隔符处理；常见标点、连字符、全角标点一律按分隔符处理。
+ * 不同字符形态（全角/半角、上下标）归一化后可互相命中，属通用规则，非关键词特例。
+ */
+function normalize(raw: string): string {
+  return raw
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\u200b-\u200f\u2060\ufeff]/g, ' ')
+    .replace(/[²³₀-₉~·、，。；：！？（）【】「」『』《》&'’_/()[\],.:;!?\u2013\u2014-]/g, ' ')
+}
+
 /** 去掉常见标点与连字符，统一小写，拆成词 token 集合 */
 function tokenize(text: string): Set<string> {
   return new Set(
-    text
-      .toLowerCase()
-      .replace(/[²³₀-₉&'’_/()[\],.:;!?-]/g, ' ')
+    normalize(text)
       .split(/\s+/)
       .filter(Boolean)
       .map(singularize)

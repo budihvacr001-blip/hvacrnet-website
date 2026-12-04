@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "npx tsx scripts/build-guides.mjs && tsc -b && vite build && npx tsx scripts/generate-sitemap.mjs && npx tsx scripts/prerender.ts",
     "lint": "oxlint",
+    "test:guides": "tsx scripts/test-guide-search.mjs",
     "preview": "vite preview",
     "start": "node server.js"
   },
