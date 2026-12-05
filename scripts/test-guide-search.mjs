@@ -67,6 +67,23 @@ check('"Filter：Drier"', slugs('Filter：Drier'), fd)
 check('"ｆｉｌｔｅｒ"', slugs('ｆｉｌｔｅｒ'), fd)
 check('"Ball－Valve"', slugs('Ball－Valve'), ball)
 
+// in-word zero-width chars (copied from rich text / PDF): must be glued back to the word
+const s2 = ['ball-valve-vs-solenoid-valve', 'refrigeration-solenoid-valve-selection']
+check('"sol\u200benoid"', slugs('sol\u200benoid'), s2)
+check('"sol\u200b\u200benoid"', slugs('sol\u200b\u200benoid'), s2)
+check('"ｓｏｌ\u200bｅｎｏｉｄ"', slugs('ｓｏｌ\u200bｅｎｏｉｄ'), s2)
+check('"ball\u200bvalves"', slugs('ball\u200bvalves'), ball)
+check('"filter\u200bdrier"', slugs('filter\u200bdrier'), fd)
+check('"\u200bsolenoid"', slugs('\u200bsolenoid'), s2)
+check('"solenoid\u200b"', slugs('solenoid\u200b'), s2)
+
+// Cyrillic look-alike homoglyphs (solen\u043Eid / \u0441olenoid)
+check('"solen\u043Eid"', slugs('solen\u043Eid'), s2)
+check('"\u0441olenoid"', slugs('\u0441olenoid'), s2)
+
+// plain space between words must NOT be glued into a new word
+check('"sol enoid"', slugs('sol enoid'), [])
+
 // plural compatibility
 check('"valves"', slugs('valves'), ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection', 'thermostatic-expansion-valve-sizing'])
 check('"liquid lines"', slugs('liquid lines'), fd)
