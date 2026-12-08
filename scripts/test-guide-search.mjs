@@ -94,6 +94,29 @@ for (const q of ['Solenoid', 'Thermostatic', 'Expansion', 'valve', 'ball', 'Filt
   'expansion valve', 'refrigeration valve']) {
   checkTop(q)
 }
+// 大小写变体：全大写 / 全小写 / 首字母大写 / 混合，必须产生完全一致的结果
+for (const q of ['SOLENOID', 'SoLeNoId', 'solenoID',
+  'THERMOSTATIC', 'ThErMoStAtIc',
+  'EXPANSION', 'eXpAnSiOn',
+  'Valve', 'VALVE', 'vAlVe', 'vaLvE',
+  'Thermostatic Expansion', 'EXPANSION VALVE', 'SOLENOID VALVE', 'SolenOid ValVe']) {
+  checkTop(q)
+}
+// 大小写变体完全等价（结果集相等，不只是前缀一致）
+const groups = [
+  ['solenoid', 'Solenoid', 'SOLENOID', 'SoLeNoId'],
+  ['thermostatic', 'Thermostatic', 'THERMOSTATIC', 'ThErMoStAtIc'],
+  ['expansion', 'Expansion', 'EXPANSION', 'eXpAnSiOn'],
+  ['valve', 'Valve', 'VALVE', 'vAlVe', 'vaLvE'],
+  ['expansion valve', 'Expansion Valve', 'EXPANSION VALVE', 'eXpAnSiOn vAlVe'],
+  ['solenoid valve', 'Solenoid Valve', 'SOLENOID VALVE', 'SoLeNoId vAlVe'],
+]
+for (const g of groups) {
+  const base = JSON.stringify(slugs(g[0]))
+  for (const v of g.slice(1)) {
+    assert(`case-equivalent "${g[0]}" == "${v}"`, JSON.stringify(slugs(v)) === base)
+  }
+}
 // 精确验收要点（从数据推导结果二次校验，不硬编）：
 assert('Solenoid 标题级恰好 2 篇', topHitsFromData('Solenoid').length === 2)
 assert('Thermostatic 至少命中 TXV 文章', topHitsFromData('Thermostatic').includes('thermostatic-expansion-valve-sizing'))
