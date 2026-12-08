@@ -81,6 +81,21 @@ check('"solenoid\u200b"', slugs('solenoid\u200b'), s2)
 check('"solen\u043Eid"', slugs('solen\u043Eid'), s2)
 check('"\u0441olenoid"', slugs('\u0441olenoid'), s2)
 
+// valve general keyword: must hit the 4 valve-related guides (regression for prod "valve" 0-result report)
+const valve4 = ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection', 'thermostatic-expansion-valve-sizing']
+check('"valve"', slugs('valve'), valve4)
+check('"valves"', slugs('valves'), valve4)
+check('"expansion valve"', slugs('expansion valve'), ['thermostatic-expansion-valve-sizing'])
+check('"refrigeration valve"', slugs('refrigeration valve'), ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection'])
+
+// Cyrillic homoglyph v -> \u0432 / \u0412 (the "v" of valve typed on a Cyrillic layout)
+check('"\u0432alve"', slugs('\u0432alve'), valve4)
+check('"\u0412alve"', slugs('\u0412alve'), valve4)
+check('"val\u0432e"', slugs('val\u0432e'), valve4)
+check('"soleno\u0456d"', slugs('soleno\u0456d'), s2)
+check('"\u0455olenoid"', slugs('\u0455olenoid'), s2)
+check('"\u0458ump"', slugs('\u0458ump'), [])
+
 // plain space between words must NOT be glued into a new word
 check('"sol enoid"', slugs('sol enoid'), [])
 

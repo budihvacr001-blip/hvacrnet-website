@@ -24,14 +24,18 @@ const PUNCTUATION = /[²³₀-₉~·、，。；：！？（）【】「」『�
 /** 西里尔同形字符 → 拉丁（仅搜索归一化，不改正文/标题） */
 const CYRILLIC_TO_LATIN: Record<string, string> = {
   а: 'a', // U+0430
+  в: 'v', // U+0432
   е: 'e', // U+0435
+  ѕ: 's', // U+0455
+  і: 'i', // U+0456
+  ј: 'j', // U+0458
   о: 'o', // U+043E
   р: 'p', // U+0440
   с: 's', // U+0441
   х: 'x', // U+0445
   у: 'y', // U+0443
 }
-const CYRILLIC_LOOKALIKES = /[аеорсух]/g
+const CYRILLIC_LOOKALIKES = /[авеѕіјорсух]/g
 
 /**
  * 基础折叠：NFKC 全角→半角、小写、西里尔同形映射。
