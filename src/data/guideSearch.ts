@@ -21,7 +21,8 @@ const ZERO_WIDTH = /[\u200b-\u200f\u2060\ufeff]/g
 /** 常见标点、连字符、全角标点，一律按分隔符处理 */
 const PUNCTUATION = /[²³₀-₉~·、，。；：！？（）【】「」『』《》&'’_/()[\],.:;!?\u2013\u2014-]/g
 
-/** 西里尔同形字符 → 拉丁（仅搜索归一化，不改正文/标题） */
+/** 西里尔同形字符 → 拉丁、希腊同形字符 → 拉丁（仅搜索归一化，不改正文/标题）。
+ *  大写形式经 foldBase 的 toLowerCase 后自动落到同一张表（如 Н→н、Σ→σ）。 */
 const CYRILLIC_TO_LATIN: Record<string, string> = {
   а: 'a', // U+0430
   в: 'v', // U+0432
@@ -29,13 +30,32 @@ const CYRILLIC_TO_LATIN: Record<string, string> = {
   ѕ: 's', // U+0455
   і: 'i', // U+0456
   ј: 'j', // U+0458
+  к: 'k', // U+043A
+  м: 'm', // U+043C
+  н: 'n', // U+043D
   о: 'o', // U+043E
   р: 'p', // U+0440
   с: 's', // U+0441
+  т: 't', // U+0442
   х: 'x', // U+0445
   у: 'y', // U+0443
 }
-const CYRILLIC_LOOKALIKES = /[авеѕіјорсух]/g
+const GREEK_TO_LATIN: Record<string, string> = {
+  α: 'a', // U+03B1
+  ε: 'e', // U+03B5
+  η: 'n', // U+03B7
+  ι: 'i', // U+03B9
+  κ: 'k', // U+03BA
+  ν: 'v', // U+03BD
+  ο: 'o', // U+03BF
+  ρ: 'p', // U+03C1
+  σ: 's', // U+03C3
+  ς: 's', // U+03C2
+  τ: 't', // U+03C4
+  χ: 'x', // U+03C7
+}
+const HOMOGLYPHS = /[авеѕіјкмнорстухαεηικνορστςχ]/gu
+const HOMOGLYPH_MAP: Record<string, string> = { ...CYRILLIC_TO_LATIN, ...GREEK_TO_LATIN }
 
 /**
  * 基础折叠：NFKC 全角→半角、小写、西里尔同形映射。
@@ -46,7 +66,7 @@ function foldBase(raw: string): string {
   return raw
     .normalize('NFKC')
     .toLowerCase()
-    .replace(CYRILLIC_LOOKALIKES, (ch) => CYRILLIC_TO_LATIN[ch])
+    .replace(HOMOGLYPHS, (ch) => HOMOGLYPH_MAP[ch])
 }
 
 /** 简单单复数兼容：driers→drier、valves→valve、tubes→tube 等 */

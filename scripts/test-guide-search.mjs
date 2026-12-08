@@ -30,6 +30,7 @@ check('whitespace only -> all guides', slugs('   '), publishedGuides.map((g) => 
 
 // 1) Ball Valve vs Solenoid Valve in Refrigeration
 const ball = ['ball-valve-vs-solenoid-valve']
+const valve4 = ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection', 'thermostatic-expansion-valve-sizing']
 for (const q of ['ball', 'ball valve', 'ball valves', 'solenoid', 'solenoid valve', 'refrigeration']) {
   const exp = q === 'refrigeration'
     ? ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection']
@@ -81,8 +82,32 @@ check('"solenoid\u200b"', slugs('solenoid\u200b'), s2)
 check('"solen\u043Eid"', slugs('solen\u043Eid'), s2)
 check('"\u0441olenoid"', slugs('\u0441olenoid'), s2)
 
+// exact-case Solenoid (user report: capital-S typed input must hit)
+check('"Solenoid"', slugs('Solenoid'), s2)
+check('"SOLENOID"', slugs('SOLENOID'), s2)
+check('" Solenoid"', slugs(' Solenoid'), s2)
+check('"Solenoid "', slugs('Solenoid '), s2)
+check('"Solenoid valve"', slugs('Solenoid valve'), s2)
+
+// Cyrillic homoglyph n -> \u043D (visual n in Solenoid / refrigeration / condenser)
+check('"Sole\u043Doid"', slugs('Sole\u043Doid'), s2)
+check('"Sole\u041Doid"', slugs('Sole\u041Doid'), s2)
+check('"refrigeratio\u043D"', slugs('refrigeratio\u043D'), ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection'])
+check('"\u043Dalve"', slugs('\u043Dalve'), [])
+
+// Greek look-alike homoglyphs: omicron/iota/nu/sigma (\u03BF \u03B9 \u03BD \u03A3) — visual o/i/v/s in Solenoid
+check('"Solen\u03BFid"', slugs('Solen\u03BFid'), s2)
+check('"Soleno\u03B9d"', slugs('Soleno\u03B9d'), s2)
+check('"Sole\u03BDoid"', slugs('Sole\u03BDoid'), [])
+check('"\u03A3olenoid"', slugs('\u03A3olenoid'), s2)
+check('"\u03C3olenoid"', slugs('\u03C3olenoid'), s2)
+check('"Solen\u03BF\u03B9d"', slugs('Solen\u03BF\u03B9d'), s2)
+// Greek eta (\u03B7) is the visual look-alike of Latin n: Sole\u03B7oid -> solenoid
+check('"Sole\u03B7oid"', slugs('Sole\u03B7oid'), s2)
+// Greek nu (\u03BD) is the visual look-alike of Latin v: \u03BDalve -> valve
+check('"\u03BDalve"', slugs('\u03BDalve'), valve4)
+
 // valve general keyword: must hit the 4 valve-related guides (regression for prod "valve" 0-result report)
-const valve4 = ['ball-valve-vs-solenoid-valve', 'kv-value-refrigeration-valves', 'refrigeration-solenoid-valve-selection', 'thermostatic-expansion-valve-sizing']
 check('"valve"', slugs('valve'), valve4)
 check('"valves"', slugs('valves'), valve4)
 check('"expansion valve"', slugs('expansion valve'), ['thermostatic-expansion-valve-sizing'])
